@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PhotoUploading-Mediator.DataAccess/PhotoUploading-Mediator.DataAccess.csproj" />
+  <Project Path="PhotoUploading-Mediator.Domain/PhotoUploading-Mediator.Domain.csproj" />
+  <Project Path="PhotoUploading-Mediator.WebAPI/PhotoUploading-Mediator.WebAPI.csproj" />
+</Solution>
