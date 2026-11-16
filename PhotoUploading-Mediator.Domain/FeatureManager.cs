@@ -13,7 +13,7 @@ namespace PhotoUploading_Mediator.Domain;
 
 public static class FeatureManager
 {
-    public static void AddDomain(WebApplicationBuilder builder)
+    public static void AddDomain(this WebApplicationBuilder builder)
     {
         builder.Services.AddScoped<IProductService, ProductService>();  
         builder.Services.AddDbContext<AppDbContext>(option =>
