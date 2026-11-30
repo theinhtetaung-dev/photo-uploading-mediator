@@ -21,6 +21,10 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(sysdatetime())", "DF_Product_CreatedAt");
             entity.Property(e => e.IsActive).HasDefaultValue(true, "DF_Product_IsActive");
+            entity.Property(e => e.ImageUploadStatus)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .HasDefaultValue(ImageUploadStatus.None);
         });
 
         OnModelCreatingPartial(modelBuilder);

@@ -29,10 +29,14 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateProduct([FromForm] ProductCreateReqModel reqModel)
+    public async Task<IActionResult> CreateProduct(
+        [FromForm] ProductCreateReqModel reqModel,
+        CancellationToken cancellationToken)
     {
-        var result = await _productService.CreateProductAsync(reqModel);
-        return HandleResult(result);
+        var result = await _productService.CreateProductAsync(reqModel, cancellationToken);
+        return result.IsSuccess && result.Data is not null
+            ? CreatedAtAction(nameof(GetProductById), new { id = result.Data.ProductId }, result)
+            : HandleResult(result);
     }
 
     [HttpGet("{id}")]
@@ -50,16 +54,19 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateProduct(int id, [FromForm] ProductUpdateReqModel reqModel)
+    public async Task<IActionResult> UpdateProduct(
+        int id,
+        [FromForm] ProductUpdateReqModel reqModel,
+        CancellationToken cancellationToken)
     {
-        var result = await _productService.UpdateProductAsync(id, reqModel);
+        var result = await _productService.UpdateProductAsync(id, reqModel, cancellationToken);
         return HandleResult(result);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteProduct(int id)
+    public async Task<IActionResult> DeleteProduct(int id, CancellationToken cancellationToken)
     {
-        var result = await _productService.DeleteProductAsync(id);
+        var result = await _productService.DeleteProductAsync(id, cancellationToken);
         return HandleResult(result);
     }
 }

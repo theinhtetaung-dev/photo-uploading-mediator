@@ -16,6 +16,12 @@ CREATE TABLE TBL_PRODUCT
 
     ImageUrl NVARCHAR(1000) NULL,
     ImagePublicID NVARCHAR(255) NULL,
+    ImageUploadStatus NVARCHAR(20) NOT NULL
+        CONSTRAINT DF_Product_ImageUploadStatus DEFAULT 'None',
+    ImageUploadOperationId UNIQUEIDENTIFIER NULL,
+    ImageStagingId NVARCHAR(255) NULL,
+    ImageFileName NVARCHAR(255) NULL,
+    ImageContentType NVARCHAR(100) NULL,
 
     IsActive BIT NOT NULL
         CONSTRAINT DF_Product_IsActive DEFAULT 1,

@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 using Microsoft.AspNetCore.Http;
+using PhotoUploading_Mediator.DataAccess.AppDbContextModels;
 
 namespace PhotoUploading_Mediator.Domain.Features.Product;
 
@@ -58,12 +59,15 @@ public class ProductCreateReqModel
 
 public class  ProductResModel
 {
+    public int ProductId { get; set; }
     public string ProductName { get; set; } = null!;
     public string? Description { get; set; }
     public decimal Price { get; set; }
     public int StockQuantity { get; set; }
     public string? ImageUrl { get; set; }
     public string? ImagePublicId { get; set; }
+    public ImageUploadStatus ImageUploadStatus { get; set; }
+    public bool IsActive { get; set; }
 }
 
 public class ProductUpdateReqModel

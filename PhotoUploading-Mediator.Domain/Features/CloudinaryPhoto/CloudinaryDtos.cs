@@ -9,6 +9,16 @@ public interface ICloudinaryService
     Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
         Microsoft.AspNetCore.Http.IFormFile file,
         CancellationToken cancellationToken = default);
+
+    Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
+        Stream stream,
+        string fileName,
+        string contentType,
+        CancellationToken cancellationToken = default);
+
+    Task<Result<string>> DeletePhotoAsync(
+        string publicId,
+        CancellationToken cancellationToken = default);
 }
 
 public class CloudinarySetting

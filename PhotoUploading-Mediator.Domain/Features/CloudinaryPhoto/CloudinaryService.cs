@@ -51,9 +51,40 @@ public sealed class CloudinaryService : ICloudinaryService
             }
 
             await using var stream = file.OpenReadStream();
+            return await UploadPhotoAsync(
+                stream,
+                file.FileName,
+                file.ContentType,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            return Result<PhotoUploadResponseModel>.SystemError(ex.Message);
+        }
+    }
+
+    public async Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
+        Stream stream,
+        string fileName,
+        string contentType,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (!stream.CanRead)
+            {
+                return Result<PhotoUploadResponseModel>.ValidationError("The image stream cannot be read.");
+            }
+
+            if (!AllowedContentTypes.Contains(contentType))
+            {
+                return Result<PhotoUploadResponseModel>.ValidationError(
+                    "Only JPEG, PNG, and WebP images are supported.");
+            }
+
             var uploadParams = new ImageUploadParams
             {
-                File = new FileDescription(file.FileName, stream),
+                File = new FileDescription(fileName, stream),
                 UseFilename = true,
                 UniqueFilename = true,
                 Overwrite = false
@@ -84,6 +115,30 @@ public sealed class CloudinaryService : ICloudinaryService
         catch (Exception ex)
         {
             return Result<PhotoUploadResponseModel>.SystemError(ex.Message);
+        }
+    }
+
+    public async Task<Result<string>> DeletePhotoAsync(
+        string publicId,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var result = await _cloudinary.DestroyAsync(new DeletionParams(publicId)
+            {
+                ResourceType = ResourceType.Image,
+                Invalidate = true
+            });
+
+            return string.Equals(result.Result, "ok", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(result.Result, "not found", StringComparison.OrdinalIgnoreCase)
+                ? Result<string>.Success(result.Result)
+                : Result<string>.Failure(result.Error?.Message ?? "Cloudinary image deletion failed.");
+        }
+        catch (Exception ex)
+        {
+            return Result<string>.SystemError(ex.Message);
         }
     }
 }

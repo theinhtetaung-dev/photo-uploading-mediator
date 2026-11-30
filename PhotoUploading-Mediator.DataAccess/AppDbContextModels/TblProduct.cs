@@ -30,9 +30,31 @@ public partial class TblProduct
     [StringLength(255)]
     public string? ImagePublicId { get; set; }
 
+    public ImageUploadStatus ImageUploadStatus { get; set; }
+
+    public Guid? ImageUploadOperationId { get; set; }
+
+    [StringLength(255)]
+    public string? ImageStagingId { get; set; }
+
+    [StringLength(255)]
+    public string? ImageFileName { get; set; }
+
+    [StringLength(100)]
+    public string? ImageContentType { get; set; }
+
     public bool IsActive { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+}
+
+public enum ImageUploadStatus
+{
+    None,
+    Pending,
+    Processing,
+    Completed,
+    Failed
 }
