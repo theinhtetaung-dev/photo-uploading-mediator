@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using PhotoUploading_Mediator.DataAccess.AppDbContextModels;
+using PhotoUploading_Mediator.Domain.Features.CloudinaryPhoto;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,9 +11,14 @@ namespace PhotoUploading_Mediator.Domain.Features.Product;
 public class ProductService : IProductService
 {
     private readonly AppDbContext _dbContext;
-    public ProductService(AppDbContext dbContext)
+    private readonly ICloudinaryService _cloudinaryService;
+
+    public ProductService(
+        AppDbContext dbContext,
+        ICloudinaryService cloudinaryService)
     {
         _dbContext = dbContext;
+        _cloudinaryService = cloudinaryService;
     }
 
 
@@ -20,12 +26,20 @@ public class ProductService : IProductService
     {
         try
         {
+            var uploadResult = await _cloudinaryService.UploadPhotoAsync(reqModel.Photo);
+            if (!uploadResult.IsSuccess || uploadResult.Data is null)
+            {
+                return CreateUploadFailureResult(uploadResult);
+            }
+
             var product = new TblProduct
             {
                 ProductName = reqModel.ProductName,
                 Description = reqModel.Description,
                 Price = reqModel.Price,
                 StockQuantity = reqModel.StockQuantity,
+                ImageUrl = uploadResult.Data.ImageUrl,
+                ImagePublicId = uploadResult.Data.PublicId,
                 IsActive = reqModel.IsActive,
                 CreatedAt = DateTime.UtcNow
             };
@@ -36,7 +50,9 @@ public class ProductService : IProductService
                 ProductName = product.ProductName,
                 Description = product.Description,
                 Price = product.Price,
-                StockQuantity = product.StockQuantity
+                StockQuantity = product.StockQuantity,
+                ImageUrl = product.ImageUrl,
+                ImagePublicId = product.ImagePublicId
             };
 
             return Result<ProductResModel>.Success(model);
@@ -64,7 +80,9 @@ public class ProductService : IProductService
                 ProductName = model.ProductName,
                 Description = model.Description,
                 Price = model.Price,
-                StockQuantity = model.StockQuantity
+                StockQuantity = model.StockQuantity,
+                ImageUrl = model.ImageUrl,
+                ImagePublicId = model.ImagePublicId
             };
 
             return Result<ProductResModel>.Success(resModel);
@@ -86,7 +104,9 @@ public class ProductService : IProductService
                 ProductName = x.ProductName,
                 Description = x.Description,
                 Price = x.Price,
-                StockQuantity = x.StockQuantity
+                StockQuantity = x.StockQuantity,
+                ImageUrl = x.ImageUrl,
+                ImagePublicId = x.ImagePublicId
             }).ToList();
 
             if (models.Count == 0)
@@ -111,6 +131,19 @@ public class ProductService : IProductService
             {
                 return Result<ProductResModel>.NotFound("Product not found");
             }
+
+            if (reqModel.Photo is not null)
+            {
+                var uploadResult = await _cloudinaryService.UploadPhotoAsync(reqModel.Photo);
+                if (!uploadResult.IsSuccess || uploadResult.Data is null)
+                {
+                    return CreateUploadFailureResult(uploadResult);
+                }
+
+                product.ImageUrl = uploadResult.Data.ImageUrl;
+                product.ImagePublicId = uploadResult.Data.PublicId;
+            }
+
             product.ProductName = reqModel.ProductName;
             product.Description = reqModel.Description;
             product.Price = reqModel.Price;
@@ -122,7 +155,9 @@ public class ProductService : IProductService
                 ProductName = product.ProductName,
                 Description = product.Description,
                 Price = product.Price,
-                StockQuantity = product.StockQuantity
+                StockQuantity = product.StockQuantity,
+                ImageUrl = product.ImageUrl,
+                ImagePublicId = product.ImagePublicId
             };
             return Result<ProductResModel>.Success(resModel);
         }
@@ -149,5 +184,16 @@ public class ProductService : IProductService
         {
             return Result<string>.SystemError(ex.Message);
         }
+    }
+
+    private static Result<ProductResModel> CreateUploadFailureResult(
+        Result<PhotoUploadResponseModel> uploadResult)
+    {
+        return uploadResult.Status switch
+        {
+            ResultStatus.ValidationError => Result<ProductResModel>.ValidationError(uploadResult.Message),
+            ResultStatus.SystemError => Result<ProductResModel>.SystemError(uploadResult.Message),
+            _ => Result<ProductResModel>.Failure(uploadResult.Message)
+        };
     }
 }

@@ -29,7 +29,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateProduct(ProductCreateReqModel reqModel)
+    public async Task<IActionResult> CreateProduct([FromForm] ProductCreateReqModel reqModel)
     {
         var result = await _productService.CreateProductAsync(reqModel);
         return HandleResult(result);
@@ -50,7 +50,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateProduct(int id, ProductUpdateReqModel reqModel)
+    public async Task<IActionResult> UpdateProduct(int id, [FromForm] ProductUpdateReqModel reqModel)
     {
         var result = await _productService.UpdateProductAsync(id, reqModel);
         return HandleResult(result);

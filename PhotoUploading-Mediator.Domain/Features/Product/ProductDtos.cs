@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 
 namespace PhotoUploading_Mediator.Domain.Features.Product;
 
@@ -50,6 +51,9 @@ public class ProductCreateReqModel
     [Required]
     public int StockQuantity { get; set; }
     public bool IsActive { get; set; } = true;
+
+    [Required]
+    public IFormFile Photo { get; set; } = null!;
 }
 
 public class  ProductResModel
@@ -58,6 +62,8 @@ public class  ProductResModel
     public string? Description { get; set; }
     public decimal Price { get; set; }
     public int StockQuantity { get; set; }
+    public string? ImageUrl { get; set; }
+    public string? ImagePublicId { get; set; }
 }
 
 public class ProductUpdateReqModel
@@ -72,4 +78,5 @@ public class ProductUpdateReqModel
     [Required]
     public int StockQuantity { get; set; }
     public bool IsActive { get; set; } = true;
+    public IFormFile? Photo { get; set; }
 }
