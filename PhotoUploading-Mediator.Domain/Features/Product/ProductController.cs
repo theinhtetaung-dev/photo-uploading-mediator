@@ -1,9 +1,8 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using PhotoUploading_Mediator.Domain;
-using PhotoUploading_Mediator.Domain.Features.Product;
 
-namespace PhotoUploading_Mediator.Api.Controllers;
+namespace PhotoUploading_Mediator.Domain.Features.Product;
 
 [Route("api/[controller]")]
 [ApiController]
