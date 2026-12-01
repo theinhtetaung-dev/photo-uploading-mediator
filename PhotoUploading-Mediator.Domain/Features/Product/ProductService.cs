@@ -1,12 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using PhotoUploading_Mediator.DataAccess.AppDbContextModels;
 using PhotoUploading_Mediator.Domain.Features.CloudinaryPhoto;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PhotoUploading_Mediator.Domain.Features.Product;
 
@@ -49,20 +46,7 @@ public class ProductService : IProductService
             var stagedPhoto = stagingResult.Data;
             stagingId = stagedPhoto.StagingId;
             var operationId = Guid.NewGuid();
-            var product = new TblProduct
-            {
-                ProductName = reqModel.ProductName,
-                Description = reqModel.Description,
-                Price = reqModel.Price,
-                StockQuantity = reqModel.StockQuantity,
-                ImageUploadStatus = ImageUploadStatus.Pending,
-                ImageUploadOperationId = operationId,
-                ImageStagingId = stagedPhoto.StagingId,
-                ImageFileName = stagedPhoto.FileName,
-                ImageContentType = stagedPhoto.ContentType,
-                IsActive = reqModel.IsActive,
-                CreatedAt = DateTime.UtcNow
-            };
+            var product = CreatePendingProduct(reqModel, stagedPhoto, operationId);
             await _dbContext.TblProducts.AddAsync(product);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -264,6 +248,27 @@ public class ProductService : IProductService
             ResultStatus.ValidationError => Result<ProductResModel>.ValidationError(stagingResult.Message),
             ResultStatus.SystemError => Result<ProductResModel>.SystemError(stagingResult.Message),
             _ => Result<ProductResModel>.Failure(stagingResult.Message)
+        };
+    }
+
+    private static TblProduct CreatePendingProduct(
+        ProductCreateReqModel request,
+        StagedPhoto photo,
+        Guid operationId)
+    {
+        return new TblProduct
+        {
+            ProductName = request.ProductName,
+            Description = request.Description,
+            Price = request.Price,
+            StockQuantity = request.StockQuantity,
+            ImageUploadStatus = ImageUploadStatus.Pending,
+            ImageUploadOperationId = operationId,
+            ImageStagingId = photo.StagingId,
+            ImageFileName = photo.FileName,
+            ImageContentType = photo.ContentType,
+            IsActive = request.IsActive,
+            CreatedAt = DateTime.UtcNow
         };
     }
 

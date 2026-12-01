@@ -20,4 +20,10 @@ public sealed record ProductPhotoUploadFailed(
     Guid OperationId,
     string Reason) : INotification;
 
-public sealed class StaleProductPhotoUploadException(string message) : Exception(message);
+public sealed class StaleProductPhotoUploadException : Exception
+{
+    public StaleProductPhotoUploadException(string message)
+        : base(message)
+    {
+    }
+}
