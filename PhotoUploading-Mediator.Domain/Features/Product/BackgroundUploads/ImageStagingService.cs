@@ -11,14 +11,6 @@ public sealed record StagedPhoto(
     string ContentType,
     long Length);
 
-public interface IImageStagingService
-{
-    Task<Result<StagedPhoto>> StageAsync(IFormFile file, CancellationToken cancellationToken);
-    Task<Stream> OpenReadAsync(string stagingId, CancellationToken cancellationToken);
-    Task DeleteAsync(string stagingId, CancellationToken cancellationToken);
-    Task CleanupExpiredAsync(IReadOnlySet<string> protectedStagingIds, CancellationToken cancellationToken);
-}
-
 public sealed class ImageStagingService : IImageStagingService
 {
     private static readonly HashSet<string> AllowedContentTypes = new(StringComparer.OrdinalIgnoreCase)

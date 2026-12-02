@@ -205,14 +205,6 @@ public sealed class ProductPhotoBackgroundTests
         public int UploadCount { get; private set; }
 
         public Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
-            IFormFile file,
-            CancellationToken cancellationToken = default)
-        {
-            UploadCount++;
-            return Task.FromResult(Result<PhotoUploadResponseModel>.Failure("Unexpected upload"));
-        }
-
-        public Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
             Stream stream,
             string fileName,
             string contentType,

@@ -163,7 +163,12 @@ public class ProductService : IProductService
                 product.ImageUploadStatus = ImageUploadStatus.Processing;
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
-                var uploadResult = await _cloudinaryService.UploadPhotoAsync(reqModel.Photo, cancellationToken);
+                await using var photoStream = reqModel.Photo.OpenReadStream();
+                var uploadResult = await _cloudinaryService.UploadPhotoAsync(
+                    photoStream,
+                    reqModel.Photo.FileName,
+                    reqModel.Photo.ContentType,
+                    cancellationToken);
                 if (!uploadResult.IsSuccess || uploadResult.Data is null)
                 {
                     product.ImageUploadStatus = ImageUploadStatus.Failed;

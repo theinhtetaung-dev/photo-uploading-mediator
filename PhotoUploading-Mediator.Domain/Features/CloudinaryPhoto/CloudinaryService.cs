@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 namespace PhotoUploading_Mediator.Domain.Features.CloudinaryPhoto;
 
@@ -29,41 +28,6 @@ public sealed class CloudinaryService : ICloudinaryService
     }
 
     public async Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
-        IFormFile file,
-        CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            if (file is null || file.Length == 0)
-            {
-                return Result<PhotoUploadResponseModel>.ValidationError("Please select an image to upload.");
-            }
-
-            if (file.Length > MaxFileSizeInBytes)
-            {
-                return Result<PhotoUploadResponseModel>.ValidationError("The image size must not exceed 10 MB.");
-            }
-
-            if (!AllowedContentTypes.Contains(file.ContentType))
-            {
-                return Result<PhotoUploadResponseModel>.ValidationError(
-                    "Only JPEG, PNG, and WebP images are supported.");
-            }
-
-            await using var stream = file.OpenReadStream();
-            return await UploadPhotoAsync(
-                stream,
-                file.FileName,
-                file.ContentType,
-                cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            return Result<PhotoUploadResponseModel>.SystemError(ex.Message);
-        }
-    }
-
-    public async Task<Result<PhotoUploadResponseModel>> UploadPhotoAsync(
         Stream stream,
         string fileName,
         string contentType,
@@ -71,9 +35,19 @@ public sealed class CloudinaryService : ICloudinaryService
     {
         try
         {
-            if (!stream.CanRead)
+            if (stream is null || !stream.CanRead)
             {
                 return Result<PhotoUploadResponseModel>.ValidationError("The image stream cannot be read.");
+            }
+
+            if (stream.CanSeek && stream.Length == 0)
+            {
+                return Result<PhotoUploadResponseModel>.ValidationError("Please select an image to upload.");
+            }
+
+            if (stream.CanSeek && stream.Length > MaxFileSizeInBytes)
+            {
+                return Result<PhotoUploadResponseModel>.ValidationError("The image size must not exceed 10 MB.");
             }
 
             if (!AllowedContentTypes.Contains(contentType))

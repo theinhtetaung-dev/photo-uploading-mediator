@@ -10,12 +10,6 @@ public sealed record ProductPhotoUploadJob(
     string FileName,
     string ContentType);
 
-public interface IProductPhotoUploadQueue
-{
-    ValueTask EnqueueAsync(ProductPhotoUploadJob job, CancellationToken cancellationToken);
-    ValueTask<ProductPhotoUploadJob> DequeueAsync(CancellationToken cancellationToken);
-}
-
 public sealed class ProductPhotoUploadQueue : IProductPhotoUploadQueue
 {
     private readonly Channel<ProductPhotoUploadJob> _channel;
