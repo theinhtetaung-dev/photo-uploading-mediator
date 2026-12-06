@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using PhotoUploading_Mediator.DataAccess.AppDbContextModels;
 using PhotoUploading_Mediator.Domain.Features.CloudinaryPhoto;
+using PhotoUploading_Mediator.Domain.Features.UploadNotifications;
 
 namespace PhotoUploading_Mediator.Domain.Features.Product;
 
@@ -50,6 +51,7 @@ public sealed class ProductPhotoUploadWorker(
         var staging = scope.ServiceProvider.GetRequiredService<IImageStagingService>();
         var cloudinary = scope.ServiceProvider.GetRequiredService<ICloudinaryService>();
         var publisher = scope.ServiceProvider.GetRequiredService<IPublisher>();
+        var statusNotifier = scope.ServiceProvider.GetService<IUploadStatusNotifier>();
 
         logger.LogInformation(
             "Processing product photo for product {ProductId}, operation {OperationId}",
@@ -80,6 +82,22 @@ public sealed class ProductPhotoUploadWorker(
             product.ImageUploadStatus = ImageUploadStatus.Processing;
             product.UpdatedAt = DateTime.UtcNow;
             await dbContext.SaveChangesAsync(stoppingToken);
+
+            if (statusNotifier is not null)
+            {
+                await UploadNotificationHelper.NotifySafelyAsync(
+                    statusNotifier,
+                    new UploadStatusNotification(
+                        job.ProductId,
+                        job.OperationId,
+                        ImageUploadStatus.Processing,
+                        product.ImageUrl,
+                        product.ImagePublicId,
+                        ErrorMessage: null,
+                        DateTime.UtcNow),
+                    logger,
+                    stoppingToken);
+            }
 
             Result<PhotoUploadResponseModel>? uploadResult = null;
             for (var attempt = 1; attempt <= _options.MaxRetryAttempts; attempt++)

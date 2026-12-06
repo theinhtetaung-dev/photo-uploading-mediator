@@ -2,6 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using PhotoUploading_Mediator.DataAccess.AppDbContextModels;
+using PhotoUploading_Mediator.Domain.Features.UploadNotifications;
 
 namespace PhotoUploading_Mediator.Domain.Features.Product;
 
@@ -31,6 +32,8 @@ public class ProductResModel
     public string? ImageUrl { get; set; }
     public string? ImagePublicId { get; set; }
     public ImageUploadStatus ImageUploadStatus { get; set; }
+    public Guid? ImageUploadOperationId { get; set; }
+    public UploadNotificationInfo? UploadNotification { get; set; }
     public bool IsActive { get; set; }
 }
 

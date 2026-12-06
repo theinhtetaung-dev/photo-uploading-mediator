@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using PhotoUploading_Mediator.DataAccess.AppDbContextModels;
 using PhotoUploading_Mediator.Domain.Features.CloudinaryPhoto;
+using PhotoUploading_Mediator.Domain.Features.UploadNotifications;
 using System;
 
 namespace PhotoUploading_Mediator.Domain.Features.Product;
@@ -14,19 +15,22 @@ public class ProductService : IProductService
     private readonly IImageStagingService _stagingService;
     private readonly IPublisher _publisher;
     private readonly ILogger<ProductService> _logger;
+    private readonly IUploadNotificationDescriptor? _notificationDescriptor;
 
     public ProductService(
         AppDbContext dbContext,
         ICloudinaryService cloudinaryService,
         IImageStagingService stagingService,
         IPublisher publisher,
-        ILogger<ProductService> logger)
+        ILogger<ProductService> logger,
+        IUploadNotificationDescriptor? notificationDescriptor = null)
     {
         _dbContext = dbContext;
         _cloudinaryService = cloudinaryService;
         _stagingService = stagingService;
         _publisher = publisher;
         _logger = logger;
+        _notificationDescriptor = notificationDescriptor;
     }
 
 
@@ -118,18 +122,7 @@ public class ProductService : IProductService
     {
         try
         {
-            var models = _dbContext.TblProducts.Select(x => new ProductResModel
-            {
-                ProductId = x.ProductId,
-                ProductName = x.ProductName,
-                Description = x.Description,
-                Price = x.Price,
-                StockQuantity = x.StockQuantity,
-                ImageUrl = x.ImageUrl,
-                ImagePublicId = x.ImagePublicId,
-                ImageUploadStatus = x.ImageUploadStatus,
-                IsActive = x.IsActive
-            }).ToList();
+            var models = _dbContext.TblProducts.AsNoTracking().ToList().Select(MapProduct).ToList();
 
             if (models.Count == 0)
             {
@@ -277,8 +270,16 @@ public class ProductService : IProductService
         };
     }
 
-    private static ProductResModel MapProduct(TblProduct product)
+    private ProductResModel MapProduct(TblProduct product)
     {
+        UploadNotificationInfo? notificationInfo = null;
+        if (product.ImageUploadOperationId is Guid operationId
+            && _notificationDescriptor is not null
+            && product.ImageUploadStatus is ImageUploadStatus.Pending or ImageUploadStatus.Processing)
+        {
+            notificationInfo = _notificationDescriptor.Describe(operationId);
+        }
+
         return new ProductResModel
         {
             ProductId = product.ProductId,
@@ -289,6 +290,8 @@ public class ProductService : IProductService
             ImageUrl = product.ImageUrl,
             ImagePublicId = product.ImagePublicId,
             ImageUploadStatus = product.ImageUploadStatus,
+            ImageUploadOperationId = product.ImageUploadOperationId,
+            UploadNotification = notificationInfo,
             IsActive = product.IsActive
         };
     }
